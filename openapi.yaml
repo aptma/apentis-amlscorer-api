@@ -1891,10 +1891,6 @@ paths:
     put:
       summary: Update an existing business relation
       description: |
-        Omitting `gender` preserves the stored value. Sending explicit JSON `null` clears it.
-        An unsupported gender ID returns HTTP 400. Changing the relation to a legal entity
-        clears the stored gender.
-
         Applies assignment changes to persons and companies. Omitting relationshipManager or
         clientGroups preserves the corresponding existing assignments, including inactive assignments.
         relationshipManager: null clears the manager. clientGroups: null or [] clears memberships;
@@ -1952,10 +1948,6 @@ paths:
                     - wealth_structuring
                   branch:
                     - apple-fr
-              clearGender:
-                summary: Clear the stored gender
-                value:
-                  gender: null
               assignActiveReferences:
                 summary: Replace assignments with selectable active values
                 value:
