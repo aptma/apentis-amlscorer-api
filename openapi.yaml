@@ -64,8 +64,8 @@ tags:
     description: Endpoints for uploading, retrieving, and managing KYC documents and metadata associated with a business relation.
   - name: AML/KYC results
     description: Endpoints for retrieving AML/KYC assessments, updating account status, and recording completed KYC reviews, including risk rating, acceptance status, PEP/sanction screening, and document completeness.
-  - name: Cashflow monitoring
-    description: Endpoints for submitting cash transactions and retrieving AML cashflow monitoring results.    
+  - name: Transaction monitoring
+    description: Endpoints for submitting cash transactions and retrieving AML transaction monitoring results.
   - name: Investor commitments
     description: Endpoints for registering and managing fund commitments made by investors.
   - name: Portfolio data
@@ -81,7 +81,7 @@ x-tagGroups:
     tags:
       - KYC documents
       - AML/KYC results
-      - Cashflow monitoring
+      - Transaction monitoring
 
   - name: Investor commitments
     tags:
@@ -3411,7 +3411,7 @@ paths:
       summary: Submit client cash transactions for AML monitoring
       description: Send a cash transaction for automated AML/KYC evaluation.
       tags:
-        - Cashflow monitoring
+        - Transaction monitoring
       security:
         - bearerAuth: []
       requestBody:
@@ -3497,9 +3497,9 @@ paths:
 
   /v1.1/cash-transactions/{externalTransactionId}/aml-result:
     get:
-      summary: Get AML cashflow monitoring result for a cash transaction
+      summary: Get AML transaction monitoring result for a cash transaction
       tags:
-        - Cashflow monitoring
+        - Transaction monitoring
       parameters:
         - name: externalTransactionId
           in: path
@@ -3567,7 +3567,7 @@ paths:
     get:
       summary: List AML results for a business relation or portfolio
       tags:
-        - Cashflow monitoring
+        - Transaction monitoring
       parameters:
         - name: crmCode
           in: query
