@@ -279,7 +279,7 @@ components:
         Null remains supported only in assignment request fields. The crmId field identifies
         the business relation even when no external crmCode has been assigned.
       allOf:
-        - $ref: '#/components/schemas/BusinessRelationFields'
+        - $ref: '#/components/schemas/BusinessRelation'
       properties:
         relationshipManager:
           type: string
@@ -390,12 +390,6 @@ components:
           $ref: '#/components/schemas/CompanyBusinessRelation/properties/stateOwnedEntity'
 
     BusinessRelation:
-      type: object
-      required: [crmCode]
-      allOf:
-        - $ref: '#/components/schemas/BusinessRelationFields'
-
-    BusinessRelationFields:
       type: object
       discriminator:
         propertyName: type
@@ -1778,6 +1772,8 @@ paths:
         group-array entries are invalid. When client groups are disabled, explicitly supplying
         clientGroups, including null or [], is invalid. Validation failures return HTTP 400 without
         partially persisting scalar values or memberships. The response remains {crmCode, status}.
+        The external crmCode is optional. When the customer uses internal IDs as CRM codes,
+        omit crmCode entirely. The server assigns the ID and rejects an explicit code with HTTP 400.
       tags:
         - Business relations
       security:
@@ -1854,6 +1850,7 @@ paths:
                 properties:
                   crmCode:
                     type: string
+                    nullable: true
                   status:
                     type: string
               example:

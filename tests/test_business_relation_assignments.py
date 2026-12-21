@@ -139,8 +139,8 @@ def test_discriminator_covers_existing_business_relation_types(specification):
       request_validator.validate(relation)
       response_validator.validate(relation)
       del relation["crmCode"]
+      request_validator.validate(relation)
       relation["crmId"] = "internal-id"
-      assert not request_validator.is_valid(relation)
       response_validator.validate(relation)
 
 
