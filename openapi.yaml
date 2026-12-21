@@ -276,7 +276,8 @@ components:
       description: |
         Current person or company data. Assignment fields are omitted when unavailable,
         never returned as null. Enabled client groups use an array, including [] when empty.
-        Null remains supported only in assignment request fields.
+        Null remains supported only in assignment request fields. The crmId field identifies
+        the business relation even when no external crmCode has been assigned.
       allOf:
         - $ref: '#/components/schemas/BusinessRelation'
       properties:
@@ -414,7 +415,6 @@ components:
       type: object
       required:
         - type
-        - crmCode
         - firstName
         - lastName
       properties:
@@ -507,8 +507,7 @@ components:
           description: Frequency of AML checks (hits and adverse media) for the business relation. Defaults to `ongoing` when omitted.
         crmId:
           type: string
-          format: uuid
-          description: Internal Apentis UUID that uniquely identifies the client.
+          description: Internal businessRelationId used in webhook data. Treat it as an opaque string, including UUIDs.
         crmCode:
           type: string
           maxLength: 100
@@ -594,7 +593,6 @@ components:
       type: object
       required:
         - type
-        - crmCode
         - name
       properties:
         type:
@@ -666,8 +664,7 @@ components:
           description: Frequency of AML checks (hits and adverse media) for the business relation. Defaults to `ongoing` when omitted.
         crmId:
           type: string
-          format: uuid
-          description: Internal Apentis UUID that uniquely identifies the client.
+          description: Internal businessRelationId used in webhook data. Treat it as an opaque string, including UUIDs.
         crmCode:
           type: string
           maxLength: 100
@@ -831,8 +828,14 @@ components:
         - $ref: '#/components/schemas/DocumentMetadata'
         - type: object
           required:
+            - documentId
             - documentStatusId
           properties:
+            documentId:
+              type: string
+              format: uuid
+              readOnly: true
+              description: Identifier of the collected document version, identical to document.collected data.documentId.
             documentStatusId:
               type: string
               readOnly: true
@@ -1769,6 +1772,8 @@ paths:
         group-array entries are invalid. When client groups are disabled, explicitly supplying
         clientGroups, including null or [], is invalid. Validation failures return HTTP 400 without
         partially persisting scalar values or memberships. The response remains {crmCode, status}.
+        The external crmCode is optional. When the customer uses internal IDs as CRM codes,
+        omit crmCode entirely. The server assigns the ID and rejects an explicit code with HTTP 400.
       tags:
         - Business relations
       security:
@@ -1845,6 +1850,7 @@ paths:
                 properties:
                   crmCode:
                     type: string
+                    nullable: true
                   status:
                     type: string
               example:
@@ -2143,6 +2149,62 @@ paths:
                 error: "Internal Server Error"
                 code: 500                
 
+  /v1.1/business-relations-by-id/{businessRelationId}:
+    get:
+      summary: Retrieve a business relation by internal ID
+      description: |
+        Use the businessRelationId from webhook data or the crmId returned by the API.
+        Lookup is scoped to the authenticated customer and works without a crmCode.
+        To look up an external code, use GET /v1.1/business-relations/{crmCode}.
+      tags:
+        - Business relations
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: businessRelationId
+          required: true
+          schema:
+            type: string
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      responses:
+        '200':
+          description: Business relation retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BusinessRelationResponse'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: API access is disabled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: No business relation with this ID belongs to the authenticated customer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: API rate limit reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
   /v1.1/business-relations/{crmCode}/documents:
     post:
       summary: Upload one or more documents and associated metadata
@@ -2320,6 +2382,7 @@ paths:
               example:
                 - documentName: "Passport - Anna Nowak"
                   documentType: "Passport"
+                  documentId: 550e8400-e29b-41d4-a716-446655440000
                   documentStatusId: validated
                   hasPhysicalFile: true
                   issuanceDate: "2020-02-15"
@@ -2330,6 +2393,7 @@ paths:
                   contentBase64: "JVBERi0xLjMK"
                 - documentName: "Utility Bill January 2024"
                   documentType: "Proof of domicile"
+                  documentId: 550e8400-e29b-41d4-a716-446655440001
                   documentStatusId: archived
                   hasPhysicalFile: true
                   issuanceDate: "2024-01-31"
@@ -2469,6 +2533,7 @@ paths:
               example:
                 - documentName: "Passport - Anna Nowak"
                   documentType: "Passport"
+                  documentId: 550e8400-e29b-41d4-a716-446655440002
                   documentStatusId: validated
                   hasPhysicalFile: true
                   issuanceDate: "2020-04-10"
@@ -2478,6 +2543,7 @@ paths:
                   documentIssuer: "PL"
                 - documentName: "Proof of domicile - Anna Nowak"
                   documentType: "Proof of domicile"
+                  documentId: 550e8400-e29b-41d4-a716-446655440003
                   documentStatusId: rejected
                   hasPhysicalFile: false
                   issuanceDate: "2024-01-05"

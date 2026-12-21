@@ -46,6 +46,21 @@ def test_document_response_status_contract(spec, path):
     assert status["readOnly"] is True
 
 
+@pytest.mark.parametrize("path", [DOCUMENTS, DOCUMENTS + "/metadata-only"])
+def test_document_version_id_is_required_only_in_responses(spec, path):
+    response = media(spec, path)
+    check = validator(spec, response["schema"])
+    document = deepcopy(response["example"][0])
+    check.validate([document])
+    document["documentId"] = "invalid"
+    assert not check.is_valid([document])
+    del document["documentId"]
+    assert not check.is_valid([document])
+    schemas = spec["components"]["schemas"]
+    assert schemas["DocumentMetadataResponse"]["allOf"][1]["properties"]["documentId"]["readOnly"]
+    assert "documentId" not in schemas["DocumentMetadata"]["properties"]
+
+
 def test_document_post_schemas_do_not_expose_status(spec):
     metadata = spec["components"]["schemas"]["DocumentMetadata"]
     assert "documentStatusId" not in metadata["properties"]

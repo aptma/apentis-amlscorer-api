@@ -138,6 +138,24 @@ def test_discriminator_covers_existing_business_relation_types(specification):
         relation.update(firstName="Example", lastName="Person")
       request_validator.validate(relation)
       response_validator.validate(relation)
+      del relation["crmCode"]
+      request_validator.validate(relation)
+      relation["crmId"] = "internal-id"
+      response_validator.validate(relation)
+
+
+def test_business_relation_lookup_by_internal_id(specification):
+  paths = specification["paths"]
+  by_code = paths["/v1.1/business-relations/{crmCode}"]["get"]
+  by_id = paths["/v1.1/business-relations-by-id/{businessRelationId}"]["get"]
+  parameter, = by_id["parameters"]
+  assert parameter["name"] == "businessRelationId"
+  assert parameter["in"] == "path" and parameter["required"]
+  assert parameter["schema"] == {"type": "string"}
+  assert by_id["security"] == by_code["security"] == [{"bearerAuth": []}]
+  assert {"401", "403", "404", "429"} <= by_id["responses"].keys()
+  expected = by_code["responses"]["200"]["content"]["application/json"]["schema"]
+  assert by_id["responses"]["200"]["content"]["application/json"]["schema"] == expected
 
 
 @pytest.mark.parametrize("relation_type", ["Person", "Company"])

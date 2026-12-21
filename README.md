@@ -6,6 +6,8 @@ The API is designed to integrate seamlessly with the Apentis backend, using secu
 
 ## Documentation
 
+[Webhook V1 event fields and REST identifiers](docs/webhook-events.md)
+
 The full API documentation is available here:
 
 [👉 View APENTIS API Swagger documentation](https://api.apentis.com/)
